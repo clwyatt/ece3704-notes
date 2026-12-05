@@ -5,7 +5,8 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="C.L. Wyatt" />
-  <meta name="dcterms.date" content="2026-04-21" />
+  <meta name="dcterms.date" content="2026-12-04" />
+  <meta name="description" content="Lecture 13 notes, in which we look at three important applications of Laplace for the analysis, design, and implementation, or realization, of CT systems." />
   <title>Lecture 13 CT System Analysis and Realization using Laplace</title>
   <style>
     /* Default styles provided by pandoc.
@@ -41,7 +42,7 @@
 <h1 class="title">Lecture 13<br />
 CT System Analysis and Realization using Laplace</h1>
 <p class="author">C.L. Wyatt</p>
-<p class="date">2026-04-21</p>
+<p class="date">2026-12-04</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -63,8 +64,6 @@ id="toc-analyzing-block-diagrams">Analyzing Block Diagrams</a>
 id="toc-example-4-pid-controller">Example 4: PID Controller</a></li>
 <li><a href="#example-5-dc-motor-model"
 id="toc-example-5-dc-motor-model">Example 5: DC Motor Model</a></li>
-<li><a href="#example-6-dc-servo" id="toc-example-6-dc-servo">Example 6:
-DC Servo</a></li>
 </ul></li>
 <li><a href="#system-realization" id="toc-system-realization">System
 Realization</a>
@@ -426,36 +425,6 @@ class="math inline">\(J_m\)</span> is a system identification problem.
 This is typically accomplished using a calibration step that collects
 data and uses a learning algorithm to adjust the parameters to fit the
 data.</p>
-<h3 id="example-6-dc-servo">Example 6: DC Servo</h3>
-<p>A servo-motor, or just "servo", is a electro-mechanical device whose
-input is a desired angle for a rotary shaft as an electrical signal and
-whose output is actual angle of the rotary shaft. We can build a linear
-system model for a DC servo using the previous two examples in
-combination.</p>
-<p>Let the plant transfer function <span
-class="math inline">\(H_4(s)\)</span> from Example 4 be given by that of
-the DC motor in Example 5. That is the output of the PID block is the
-armature voltage to be applied to the motor, and the output is the
-rotation angle of the motor shaft. For simplicity assume the feedback
-transfer function has no gain or dynamics, so that <span
-class="math inline">\(H_5(s) = 1\)</span> (the angle is measured exactly
-and instantaneously). Essentially the system measures the error between
-the desired and actual angle, filters the error signal through the PID
-block, and applies that output as the armature voltage.</p>
-<p>To arrive at the mathematical model, we can substitute the plant
-transfer function by that of the DC motor and simplify. This gives us
-the overall transfer function for the servo:</p>
-<p><span class="math display">\[H(s) = \frac{X(s)}{\Theta(s)} =
-\frac{K_i K_2 s^2 + K_i K_1 s + K_i K_3}{L_a J_m s^4 + (R_aJ_m + L_a
-B_m) s^3 + \left[(R_a B_m + K_i K_b) + K_i K_2 \right] s^2 + K_i K_1 s +
-K_i K_3}\]</span></p>
-<p>where <span class="math inline">\(X\)</span> is the desired input
-angle and <span class="math inline">\(\Theta\)</span> is the actual
-angle. While this might look complicated, most the terms are constants.
-You should now be able to recognize it as a fourth-order system with two
-zeros and four poles, whose locations depend on both the DC motor
-parameters, which are typically fixed, and the PID parameter settings,
-which can be adjusted to ensure stability and maximize performance.</p>
 <h2 id="system-realization">System Realization</h2>
 <p>We can also use block diagrams in the opposite way, to implement, or
 <em>realize</em>, a given transfer function (for example from a filter
