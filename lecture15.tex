@@ -5,12 +5,63 @@
 \usepackage{graphicx,svg}
 
 \begin{document}
-\title{Lecture 16\\Filter Design in CT}
+\title{Lecture 15\\ Design Examples: Controls and Filtering}
 \author{C.L. Wyatt}
 \date{\today}
 \maketitle
 
-\section{Ideal Filters and Paley-Wiener Conditions}
+In today's lecture we look at two important applications of Laplace: linear control of a servo and implementation of CT filters.
+
+\section{DC Servo}
+
+A servo-motor, or just a "servo", is a electro-mechanical device whose input is a desired angle for a rotary shaft as an electrical signal and whose output is actual angle of the rotary shaft. They are a common actuator in industrial equipment, robotics, avionics, etc. We can build a linear system model for a DC servo using two examples from lecture 13 in combination.
+
+Laplace theory is important in linear controls because the sub-systems being controlled are sometimes inherently unstable and thus do not have frequency responses on their own. In addition, the common use of the feedback motif in control means analysis is greatly simplified by the use of Laplace and transfer functions, rather than impulse or real frequency responses.
+
+Recall the block diagram for a PID controller from lecture 13:
+
+\begin{figure}
+  \centering
+  \includegraphics[alt={block diagram for the PID controller consisting of five blocks connected in parallel, series, and feedback. See longer description in following paragraphs.}]{figures/fig13_17}
+  \caption{Block Diagram of PID controller.}
+\end{figure}
+
+Let the plant transfer function $H_4(s)$ above be given by that of the DC motor in lecture 13:
+
+\begin{figure}
+  \centering
+  \includegraphics[alt={block diagram for a DC. See longer description in the text above.}]{figures/fig13_21}
+  \caption{A block diagram for a DC motor.}
+\end{figure}
+
+where
+
+\begin{itemize}
+  \item $R_a$ and $L_a$ are the armature resistance and inductance
+  \item $K_i$ is the torque gain
+  \item $K_b$ is the back EMF gain
+  \item $J_m$ and $B_m$ are the rotor inertia and it's viscous friction coefficient
+\end{itemize}
+
+That is the output of the PID block is the armature voltage to be applied to the motor, and the output is the rotation angle of the motor shaft. For simplicity assume the feedback transfer function has no gain or dynamics, so that $H_5(s) = 1$ (the angle is measured exactly and instantaneously). Essentially the system measures the error between the desired and actual angle, filters the error signal through the PID block, and applies that output as the armature voltage. 
+
+To arrive at the mathematical model, we can substitute the plant transfer function by that of the DC motor and simplify. This gives us the overall transfer function for the servo:
+
+\[
+H(s) = \frac{X(s)}{\Theta(s)} = \frac{K_i K_2 s^2 + K_i K_1 s + K_i K_3}{L_a J_m s^4 + (R_aJ_m + L_a B_m) s^3 + \left[(R_a B_m + K_i K_b) + K_i K_2 \right] s^2 + K_i K_1 s + K_i K_3}
+\]
+
+where $X$ is the desired input angle and $\Theta$ is the actual angle. While this might look complicated, most the terms are constants. You should now be able to recognize it as a fourth-order system with two zeros and four poles, whose locations depend on both the DC motor parameters, which are typically fixed, and the PID parameter settings, which can be adjusted to ensure stability and maximize performance.
+
+\section{CT Filter Design and Realization}
+
+While Fourier theory from ECE 2714 is sufficient to analyze frequency selective filters, it is insufficient to understand design of those filters, instead requiring Laplace. To see why, recall from our review of ECE 2714 that frequency selective CT filters are specified by a frequency response magnitude. We have seen in lecture 13 that analog circuit equations lead to a transfer function whose coefficients depend on component values and topology. To design a filter we need to choose the location of poles and zeros to obtain a desired frequency response, while ensuring the resulting causal circuit is stable and has real coefficients.
+
+While Fourier theory is enough to understand and specify a desired filter frequency response for the filter, it is insufficient for designing a circuit that has that frequency response. When doing system \textit{analysis}, we can go from the circuit, to the transfer function, then to the frequency response by evaluating the transfer function on the imaginary axis. In contrast, when \textit{designing} a circuit we need to go the other way, from the transfer function evaluated on the imaginary axis (the frequency response) to the location of poles and zeros. However there is insufficient information in general since the real part of any zero or pole is missing. In addition not every frequency response can be represented by an equivalent physically realizable transfer function. To overcome this limitation we impose additional constraints as illustrated in the following.
+
+First, lets do a quick review of basic analog frequency selective filtering.
+
+\subsection{Ideal Filters and Paley-Wiener Conditions}
 
 Recall from ECE 2714 the four basic frequency selective filters:
 
@@ -50,7 +101,7 @@ h(t) = \mathcal{F}^{-1}\left\{H(j\omega)\right\} = \frac{1}{\pi t}\sin(\omega_c 
 
 Since the impulse response it not a causal signal, the system is not causal and thus not physically realizable.
 
-\section{Practical Filters}
+\subsection{Practical Filters}
 
 Realizable filters must relax the strict conditions imposed by ideal filters. Practical filters are thus specified by one or more pass-bands, transition-bands, and stop-bands.
 
@@ -104,7 +155,7 @@ where:
 
 As with the low-pass filter specification, the gains and ripples are specified in dB or V/V, and the edge frequencies in rad/s or Hz.
 
-\section{Filter Design}
+\subsection{Filter Design}
 
 We can focus on design of just low-pass filters since we can transform a low-pass frequency response into the others as described below. The design problem then is to find a transfer function $H(s)$ that is stable and has a corresponding frequency response, $H(\omega)$, approximately that desired. The most popular approach is to use particular parametric forms for the magnitude of the frequency response. We then find the transfer function by imposing symmetry and stability conditions that make the filter stable and have a real-valued impulse response.
 
@@ -258,7 +309,7 @@ F = \left[ \frac{10^{-B/10} - 1}{10^{-A/10} - 1} \right]^{\frac{1}{2}} \qquad\te
 
 In Matlab/Octave (and Python \texttt{scipy.signal} library) the \texttt{cheb1ord} function will give the order required to meet a given specification while the \texttt{cheby1} function will give the corresponding filter coefficients of the numerator and denominator polynomials, or equivalently the gain, zeros, and poles.
 
-\section{Filter Transformations}
+\subsection{Filter Transformations}
 
 Let $G(s)$ be the transfer function resulting from a low-pass design. Define
 
@@ -296,11 +347,11 @@ f(\lambda) = \frac{\lambda^2 + \omega_0^2}{B\lambda}
 
 where $\omega_0 = \left[ \omega_{BR}\cdot\omega_{BL}\right]^{\frac{1}{2}}$ and $B=\frac{\omega_{BR}-\omega_{BL}}{\omega_{LP}}$.
 
-\section{Software Filter Design Examples}
+\subsection{Software Filter Design Examples}
 
 Below are some examples that demonstrate how to use software tools to design CT filters. These examples use the python \texttt{scipy.signal} library but this can also be done essentially the same way using Matlab.
 
-\subsection{Low-Pass Butterworth}
+\subsubsection{Low-Pass Butterworth}
 
 Suppose the goal is to design the same low-pass filter with specifications:
 
@@ -351,7 +402,7 @@ The result is an 11th order filter with magnitude frequency response:
 
 Note the pass-band is flat and the response meets the specifications, but the system order of 11 is pretty large and impractical for a CT filter, requiring six filter stages. 
 
-\subsection{Low-Pass Chebyshev}
+\subsubsection{Low-Pass Chebyshev}
 
 Suppose the goal is to design the same low-pass filter as in the Butterworth example above. Given the same setup as before, we call the functions to determine the required filter order and the corresponding numerator and denominator coefficients of the transfer function:
 
@@ -372,5 +423,6 @@ The result is a 5th order filter with magnitude frequency response:
 \end{figure}
 
 Note the required filter order is much smaller (5 vs 11) but the cost is more gain variation in the pass-band, although it meets the specifications given. This filter would be much more practical to implement requiring just three stages.
+
 
 \end{document}

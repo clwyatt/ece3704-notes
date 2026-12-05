@@ -304,20 +304,6 @@ We will assume the load tourque is zero (to make this a single input system). Th
 
 Determining the values for model paramters $R_a$, $L_a$, $K_i$, $K_b$, $B_m$, and $J_m$ is a system identification problem. This is typically accomplished using a calibration step that collects data and uses a learning algorithm to adjust the parameters to fit the data.  
 
-\subsection{Example 6: DC Servo}
-
-A servo-motor, or just "servo", is a electro-mechanical device whose input is a desired angle for a rotary shaft as an electrical signal and whose output is actual angle of the rotary shaft. We can build a linear system model for a DC servo using the previous two examples in combination.
-
-Let the plant transfer function $H_4(s)$ from Example 4 be given by that of the DC motor in Example 5. That is the output of the PID block is the armature voltage to be applied to the motor, and the output is the rotation angle of the motor shaft. For simplicity assume the feedback transfer function has no gain or dynamics, so that $H_5(s) = 1$ (the angle is measured exactly and instantaneously). Essentially the system measures the error between the desired and actual angle, filters the error signal through the PID block, and applies that output as the armature voltage. 
-
-To arrive at the mathematical model, we can substitute the plant transfer function by that of the DC motor and simplify. This gives us the overall transfer function for the servo:
-
-\[
-H(s) = \frac{X(s)}{\Theta(s)} = \frac{K_i K_2 s^2 + K_i K_1 s + K_i K_3}{L_a J_m s^4 + (R_aJ_m + L_a B_m) s^3 + \left[(R_a B_m + K_i K_b) + K_i K_2 \right] s^2 + K_i K_1 s + K_i K_3}
-\]
-
-where $X$ is the desired input angle and $\Theta$ is the actual angle. While this might look complicated, most the terms are constants. You should now be able to recognize it as a fourth-order system with two zeros and four poles, whose locations depend on both the DC motor parameters, which are typically fixed, and the PID parameter settings, which can be adjusted to ensure stability and maximize performance.
-
 \section{System Realization}
 
 We can also use block diagrams in the opposite way, to implement, or \textit{realize}, a given transfer function (for example from a filter design) using three basic building blocks: summation, amplifier (gain), and integrator.
